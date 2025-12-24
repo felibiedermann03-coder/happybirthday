@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hogwarts Birthday Magic for Andina</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=MedievalSharp&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(26, 35, 126, 0.3) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(139, 0, 0, 0.3) 0%, transparent 40%),
+                radial-gradient(circle at 40% 80%, rgba(212, 175, 55, 0.2) 0%, transparent 40%),
+                linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 50%, #0a0a1a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'MedievalSharp', cursive;
+            position: relative;
+            touch-action: manipulation;
+        }
+        
+        /* Magical Fog */
+        .magic-fog {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, transparent 30%, rgba(26, 35, 126, 0.1) 70%),
+                radial-gradient(circle at 80% 20%, transparent 30%, rgba(139, 0, 0, 0.1) 70%);
+            z-index: 1;
+            pointer-events: none;
+            animation: fogShift 20s infinite alternate ease-in-out;
+        }
+        
+        /* Twinkling Stars */
+        .twinkling-stars {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+        
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite alternate;
+        }
+        
+        /* Main Container */
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        /* Scroll - FIXED TO APPEAR */
+        .scroll {
+            position: relative;
+            width: 320px;
+            height: 100px;
+            background: linear-gradient(to bottom, #8B4513, #A0522D, #8B4513);
+            border-radius: 5px;
+            box-shadow: 
+                inset 0 0 30px rgba(0,0,0,0.7),
+                0 10px 30px rgba(0,0,0,0.8);
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            transform-origin: center;
+            z-index: 100;
+            overflow: hidden;
+            cursor: pointer;
+            display: block !important; /* FORCE TO APPEAR */
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        
+        .scroll.closed {
+            width: 320px;
+            height: 100px;
+        }
+        
+        .scroll.open {
+            width: min(95vw, 650px);
+            height: min(85vh, 550px);
+        }
+        
+        .scroll-content {
+            padding: 60px 40px;
+            color: #2c1810;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.6s;
+            height: 100%;
+            overflow-y: auto;
+        }
+        
+        .scroll.open .scroll-content {
+            opacity: 1;
+        }
+        
+        .scroll-title {
+            font-size: 3.5rem;
+            margin-bottom: 30px;
+            color: #5a3921;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-weight: bold;
+        }
+        
+        .scroll-text {
+            font-size: 1.8rem;
+            line-height: 1.6;
+            color: #3a2818;
+        }
+        
+        /* Seal */
+        .seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #c41e3a, #8b0000);
+            border-radius: 50%;
+            border: 5px solid #ffd700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.7);
+            z-index: 101;
+            transition: all 0.8s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .seal::before {
+            content: "⚜";
+            font-size: 40px;
+            color: #ffd700;
+        }
+        
+        .seal.broken {
+            transform: translate(-50%, -50%) scale(0.1);
+            opacity: 0;
+        }
+        
+        /* Owls */
+        .owl {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50,20 A30,30 0 1,1 50,80 A30,30 0 1,1 50,20" fill="%234a3728"/><circle cx="35" cy="40" r="8" fill="white"/><circle cx="65" cy="40" r="8" fill="white"/><circle cx="35" cy="40" r="4" fill="black"/><circle cx="65" cy="40" r="4" fill="black"/><path d="M45,65 Q50,75 55,65" stroke="%234a3728" stroke-width="3" fill="none"/></svg>');
+            background-size: contain;
+            z-index: 50;
+            opacity: 0;
+        }
+        
+        /* ===== PHASE 2: IMPROVED GOLDEN SNITCH ===== */
+        .golden-snitch {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            display: none;
+            cursor: pointer;
+            z-index: 200;
+            animation: snitchGlow 2s infinite alternate,
+                      snitchFloat 3s infinite ease-in-out;
+            transition: all 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+            touch-action: manipulation;
+        }
+        
+        .snitch-body {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 30%, 
+                #FFD700 0%,
+                #FFEC8B 15%,
+                #DAA520 30%,
+                #B8860B 45%,
+                transparent 60%);
+            border-radius: 50%;
+            border: 4px solid #FFD700;
+            box-shadow: 
+                0 0 35px rgba(255, 215, 0, 0.9),
+                0 0 70px rgba(255, 215, 0, 0.7),
+                inset 0 0 30px rgba(255, 255, 255, 0.5),
+                0 0 0 3px rgba(255, 255, 255, 0.4);
+        }
+        
+        .snitch-medallion {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, 
+                #FFFFFF 0%,
+                #F5F5F5 30%,
+                #E0E0E0 60%,
+                transparent 80%);
+            border-radius: 50%;
+            border: 3px solid #D4AF37;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            color: #8B0000;
+            box-shadow: 
+                inset 0 0 15px rgba(0, 0, 0, 0.3),
+                0 0 20px rgba(212, 175, 55, 0.8);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        
+        .snitch-wing {
+            position: absolute;
+            width: 140px;
+            height: 40px;
+            background: 
+                linear-gradient(90deg, 
+                    transparent 0%,
+                    rgba(255, 255, 255, 0.7) 20%,
+                    rgba(255, 255, 255, 0.9) 50%,
+                    rgba(255, 255, 255, 0.7) 80%,
+                    transparent 100%);
+            border-radius: 50%;
+            z-index: -1;
+        }
+        
+        .wing-left {
+            top: 20px;
+            left: -40px;
+            transform: rotate(-15deg);
+            animation: wingFlapLeft 0.6s infinite alternate;
+        }
+        
+        .wing-right {
+            top: 20px;
+            right: -40px;
+            transform: rotate(15deg);
+            animation: wingFlapRight 0.6s infinite alternate-reverse;
+        }
+        
+        .snitch-catch {
+            position: absolute;
+            color: #FFD700;
+            font-size: 2.8rem;
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 210;
+            text-shadow: 
+                0 0 25px rgba(255, 215, 0, 0.9),
+                0 0 50px rgba(255, 215, 0, 0.7),
+                0 0 75px rgba(255, 215, 0, 0.5);
+            animation: catchFloat 1.3s forwards cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .miss-message {
+            position: absolute;
+            color: #ff6666;
+            font-size: 1.8rem;
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 195;
+            text-shadow: 
+                0 0 15px rgba(255, 102, 102, 0.8),
+                0 0 30px rgba(255, 102, 102, 0.5);
+            animation: missFloat 1s forwards cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Cinzel', serif;
+            text-align: center;
+            max-width: 200px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+            border: 2px solid #ff6666;
+        }
+        
+        /* ===== PHASE 3: The Envelope (BOTTOM LEFT) ===== */
+        .hogwarts-envelope {
+            position: fixed;
+            width: 180px;
+            height: 130px;
+            background: 
+                linear-gradient(145deg, 
+                    #f5f0e6 0%,
+                    #e8e0d0 50%,
+                    #f5f0e6 100%);
+            border: 4px solid #d4af37;
+            box-shadow: 
+                0 15px 35px rgba(0,0,0,0.6),
+                0 0 30px rgba(212, 175, 55, 0.5),
+                inset 0 0 20px rgba(212, 175, 55, 0.1);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 250;
+            cursor: pointer;
+            border-radius: 8px;
+            left: 20px;
+            bottom: 20px;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+        
+        .envelope-seal {
+            position: absolute;
+            top: -25px;
+            right: 15px;
+            width: 50px;
+            height: 50px;
+            background: radial-gradient(circle, 
+                #c41e3a 0%, 
+                #8b0000 60%, 
+                #660000 100%);
+            border-radius: 50%;
+            border: 3px solid #d4af37;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            color: #ffd700;
+            box-shadow: 
+                0 0 15px rgba(212, 175, 55, 0.7),
+                inset 0 0 12px rgba(255, 255, 255, 0.3);
+            animation: sealGlow 3s infinite alternate;
+        }
+        
+        .envelope-instruction {
+            font-size: 1.4rem;
+            color: #8b0000;
+            font-weight: bold;
+            text-align: center;
+            padding: 10px 15px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 6px;
+            border: 2px dashed #d4af37;
+            margin: 10px;
+        }
+        
+        /* ===== PHASE 4: The Birthday Letter (CENTERED) ===== */
+        .birthday-letter {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 700px;
+            height: auto;
+            min-height: 500px;
+            max-height: 85vh;
+            background: 
+                linear-gradient(145deg, 
+                    #fffaf0 0%,
+                    #f9f5e7 30%,
+                    #f5f0e6 70%,
+                    #fffaf0 100%);
+            padding: 40px 35px;
+            display: none;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            z-index: 300;
+            box-shadow: 
+                0 40px 80px rgba(0,0,0,0.85),
+                inset 0 0 0 4px #d4af37,
+                0 0 70px rgba(212, 175, 55, 0.5);
+            border-radius: 20px;
+            border: 20px solid transparent;
+            overflow-y: auto;
+        }
+        
+        .letter-header {
+            font-size: 3rem;
+            color: #8b0000;
+            text-align: center;
+            margin-bottom: 35px;
+            border-bottom: 5px double #d4af37;
+            padding-bottom: 25px;
+            width: 100%;
+            text-shadow: 
+                2px 2px 4px rgba(0,0,0,0.3),
+                0 0 15px rgba(139, 0, 0, 0.3);
+        }
+        
+        .letter-content {
+            font-size: 1.8rem;
+            color: #3a2818;
+            line-height: 1.7;
+            text-align: center;
+            padding: 25px;
+            background: rgba(255, 253, 237, 0.96);
+            border-radius: 15px;
+            border-left: 15px solid #8b0000;
+            margin-bottom: 30px;
+            width: 100%;
+            box-shadow: 
+                inset 0 0 30px rgba(139, 69, 19, 0.15),
+                0 12px 25px rgba(0,0,0,0.1);
+        }
+        
+        /* ===== STATUS & MESSAGES ===== */
+        .quest-status {
+            position: fixed;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(20, 15, 10, 0.95);
+            color: #d4af37;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.4rem;
+            z-index: 1000;
+            border: 2px solid #d4af37;
+            text-align: center;
+            min-width: 320px;
+            max-width: 90%;
+            box-shadow: 
+                0 0 35px rgba(212, 175, 55, 0.7),
+                inset 0 0 20px rgba(212, 175, 55, 0.15);
+            backdrop-filter: blur(10px);
+        }
+        
+        .magic-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(20, 15, 10, 0.98);
+            color: #d4af37;
+            padding: 25px 40px;
+            border-radius: 20px;
+            border: 3px solid #d4af37;
+            font-size: 2rem;
+            z-index: 1000;
+            display: none;
+            text-align: center;
+            box-shadow: 
+                0 0 60px rgba(212, 175, 55, 0.9),
+                inset 0 0 35px rgba(212, 175, 55, 0.2);
+            animation: messageAppear 2s infinite alternate;
+            max-width: 90%;
+            word-wrap: break-word;
+            backdrop-filter: blur(15px);
+            line-height: 1.5;
+        }
+        
+        .snitch-counter {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(20, 15, 10, 0.95);
+            color: #FFD700;
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-size: 1.4rem;
+            z-index: 1000;
+            border: 2px solid #FFD700;
+            display: none;
+            box-shadow: 
+                0 0 30px rgba(255, 215, 0, 0.6),
+                inset 0 0 15px rgba(255, 215, 0, 0.15);
+            backdrop-filter: blur(10px);
+        }
+        
+        .shake-counter {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(20, 15, 10, 0.95);
+            color: #c41e3a;
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-size: 1.4rem;
+            z-index: 1000;
+            border: 2px solid #c41e3a;
+            display: none;
+            box-shadow: 
+                0 0 30px rgba(196, 30, 58, 0.6),
+                inset 0 0 15px rgba(196, 30, 58, 0.15);
+            backdrop-filter: blur(10px);
+        }
+        
+        /* ===== ANIMATIONS ===== */
+        @keyframes fogShift {
+            0% { background-position: 20% 50%, 80% 20%; }
+            100% { background-position: 25% 55%, 75% 25%; }
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+        
+        @keyframes sealGlow {
+            0% { box-shadow: 0 0 20px rgba(212, 175, 55, 0.7); }
+            100% { box-shadow: 0 0 35px rgba(212, 175, 55, 1); }
+        }
+        
+        @keyframes sealBreak {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.7; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        
+        @keyframes snitchGlow {
+            0% { 
+                filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.7));
+            }
+            100% { 
+                filter: drop-shadow(0 0 40px rgba(255, 215, 0, 0.9));
+            }
+        }
+        
+        @keyframes snitchFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-15px) rotate(5deg); }
+            50% { transform: translateY(0) rotate(0deg); }
+            75% { transform: translateY(-10px) rotate(-5deg); }
+        }
+        
+        @keyframes wingFlapLeft {
+            0% { transform: rotate(-15deg) scaleY(0.6) scaleX(0.9); opacity: 0.6; }
+            100% { transform: rotate(-10deg) scaleY(0.9) scaleX(1.1); opacity: 0.9; }
+        }
+        
+        @keyframes wingFlapRight {
+            0% { transform: rotate(15deg) scaleY(0.6) scaleX(0.9); opacity: 0.6; }
+            100% { transform: rotate(20deg) scaleY(0.9) scaleX(1.1); opacity: 0.9; }
+        }
+        
+        @keyframes catchFloat {
+            0% { transform: translateY(0) scale(0.8); opacity: 0; }
+            20% { opacity: 1; transform: translateY(-25px) scale(1.2); }
+            100% { transform: translateY(-120px) scale(1.5); opacity: 0; }
+        }
+        
+        @keyframes missFloat {
+            0% { transform: translateY(0) scale(0.8); opacity: 0; }
+            20% { opacity: 1; transform: translateY(-15px) scale(1); }
+            100% { transform: translateY(-60px) scale(1.2); opacity: 0; }
+        }
+        
+        @keyframes messageAppear {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.05); }
+        }
+        
+        @keyframes shake {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(-8deg); }
+            50% { transform: rotate(8deg); }
+            75% { transform: rotate(-4deg); }
+            100% { transform: rotate(0deg); }
+        }
+        
+        /* ===== RESPONSIVE DESIGN ===== */
+        @media (max-width: 768px) {
+            .scroll {
+                width: 90vw;
+                height: 90px;
+            }
+            
+            .scroll.open {
+                width: 90vw;
+                height: 85vh;
+            }
+            
+            .scroll-content {
+                padding: 40px 25px;
+            }
+            
+            .scroll-title {
+                font-size: 2.5rem;
+                margin-bottom: 25px;
+            }
+            
+            .scroll-text {
+                font-size: 1.5rem;
+            }
+            
+            .golden-snitch {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .snitch-medallion {
+                width: 35px;
+                height: 35px;
+                font-size: 20px;
+            }
+            
+            .snitch-wing {
+                width: 120px;
+                height: 35px;
+            }
+            
+            .hogwarts-envelope {
+                width: 160px;
+                height: 120px;
+                left: 15px;
+                bottom: 15px;
+            }
+            
+            .envelope-instruction {
+                font-size: 1.2rem;
+                padding: 8px 12px;
+            }
+            
+            .birthday-letter {
+                width: 95vw;
+                padding: 30px 25px;
+            }
+            
+            .letter-header {
+                font-size: 2.4rem;
+            }
+            
+            .letter-content {
+                font-size: 1.6rem;
+                padding: 20px;
+            }
+            
+            .quest-status {
+                font-size: 1.2rem;
+                padding: 12px 25px;
+                min-width: 280px;
+                bottom: 65px;
+            }
+            
+            .magic-message {
+                font-size: 1.7rem;
+                padding: 20px 30px;
+            }
+            
+            .snitch-counter, .shake-counter {
+                font-size: 1.2rem;
+                padding: 12px 20px;
+                top: 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .scroll {
+                height: 80px;
+            }
+            
+            .scroll-title {
+                font-size: 2.2rem;
+            }
+            
+            .scroll-text {
+                font-size: 1.3rem;
+            }
+            
+            .golden-snitch {
+                width: 65px;
+                height: 65px;
+            }
+            
+            .hogwarts-envelope {
+                width: 140px;
+                height: 110px;
+                left: 10px;
+                bottom: 10px;
+            }
+            
+            .quest-status {
+                font-size: 1.1rem;
+                padding: 10px 20px;
+                min-width: 260px;
+                bottom: 60px;
+            }
+            
+            .letter-header {
+                font-size: 2rem;
+            }
+            
+            .letter-content {
+                font-size: 1.4rem;
+            }
+            
+            .magic-message {
+                font-size: 1.5rem;
+                padding: 18px 25px;
+            }
+        }
+        
+        /* Prevent text selection and improve touch */
+        .no-select {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        
+        /* Prevent blue highlight on mobile */
+        *:focus {
+            outline: none;
+        }
+    </style>
+</head>
+<body class="no-select">
+    <!-- Magical Effects -->
+    <div class="magic-fog"></div>
+    <div class="twinkling-stars" id="stars"></div>
+    <div class="owl-sanctuary" id="owlSanctuary"></div>
+    
+    <div class="container">
+        <!-- PHASE 1: The Enchanted Scroll -->
+        <div class="scroll closed" id="scroll">
+            <div class="seal" id="seal"></div>
+            <div class="scroll-content" id="scrollContent">
+                <h1 class="scroll-title">🎂 ANDINA'S 24TH YEAR 🎂</h1>
+                <div class="scroll-text">
+                    "I solemnly swear that I am up to no good...<br>
+                    and will say 'I'm old' maximum 3 times! 🪄"
+                </div>
+            </div>
+        </div>
+        
+        <!-- PHASE 2: The Golden Snitch (improved) -->
+        <div class="golden-snitch" id="snitch">
+            <div class="snitch-body"></div>
+            <div class="snitch-medallion">24</div>
+            <div class="snitch-wing wing-left"></div>
+            <div class="snitch-wing wing-right"></div>
+        </div>
+        
+        <!-- PHASE 3: The Envelope (BOTTOM LEFT) -->
+        <div class="hogwarts-envelope" id="envelope">
+            <div class="envelope-seal">⚡</div>
+            <div class="envelope-instruction">SHAKE ME!</div>
+        </div>
+        
+        <!-- PHASE 4: The Birthday Letter -->
+        <div class="birthday-letter" id="letter">
+            <div class="letter-header">🎁 OFFICIAL HOGWARTS BIRTHDAY DECREE 🎁</div>
+            <div class="letter-content">
+                <p><strong>TO: ANDINA<br>
+                A (SOMEWHAT) ADULT WITCH IN HER 24TH YEAR</strong></p><br>
+                
+                <p>The Order of the Birthday Phoenix warmly congratulates<br>
+                on your 24th revolution around the sun! 🌞✨</p><br>
+                
+                <p><strong>§1 APPROVED BIRTHDAY ACTIVITIES:</strong><br>
+                1. Cake consumption until unconsciousness<br>
+                2. "I'm old" statements (daily limit: 3)<br>
+                3. Responsibility avoidance for exactly 24 hours<br>
+                4. Accept sock gifts joyfully (acting allowed)<br>
+                5. Complain about "the youth of today"<br>
+                6. Say "Everything was better before" at least once</p><br>
+                
+                <p><strong>§2 SPECIFIC INSTRUCTIONS:</strong><br>
+                • At 24, you may make noises when getting up<br>
+                • The midlife crisis waits patiently in the hallway<br>
+                • You're now old enough for "My back hurts"<br>
+                • But young enough to ignore it! 😉</p><br>
+                
+                <p style="font-style: italic; color: #8b0000; margin-top: 20px;">
+                "Happiness can be found even in the darkest of times,<br>
+                if one only remembers to eat cake first."<br>
+                — Albus Dumbledore (slightly modified)
+                </p>
+            </div>
+            <div style="font-size: 1.6rem; color: #5a3921; font-style: italic; text-align: right; width: 100%; margin-top: 30px; padding-top: 20px; border-top: 3px solid #d4af37;">
+                With magically sarcastic greetings,<br>
+                <span style="color: #8b0000; font-size: 1.8rem;">The Birthday Ministry</span><br>
+                <span style="font-size: 1.3rem;">Department: Adulting (or pretending to)</span>
+            </div>
+        </div>
+        
+        <!-- Status Displays -->
+        <div class="quest-status" id="questStatus">🎯 Tap the scroll for owl post!</div>
+        <div class="magic-message" id="magicMessage"></div>
+        <div class="snitch-counter" id="snitchCounter">🏅 Snitch: 0/20</div>
+        <div class="shake-counter" id="shakeCounter">✉️ Shake: 0/5</div>
+    </div>
+
+    <script>
+        // 🎮 GAME STATE
+        let currentPhase = 0;
+        let snitchCatches = 0;
+        let totalShakes = 0;
+        let snitchInterval = null;
+        let isScrollOpen = false;
+        let snitchSpeed = 1800; // Starting speed in ms
+        let clickTimeout = null;
+        
+        // 🎯 DOM ELEMENTS
+        const scroll = document.getElementById('scroll');
+        const seal = document.getElementById('seal');
+        const scrollContent = document.getElementById('scrollContent');
+        const snitch = document.getElementById('snitch');
+        const envelope = document.getElementById('envelope');
+        const letter = document.getElementById('letter');
+        const questStatus = document.getElementById('questStatus');
+        const magicMessage = document.getElementById('magicMessage');
+        const snitchCounter = document.getElementById('snitchCounter');
+        const shakeCounter = document.getElementById('shakeCounter');
+        const owlSanctuary = document.getElementById('owlSanctuary');
+        const stars = document.getElementById('stars');
+        
+        // 🎪 SARCASTIC COMMENTS
+        const snitchComments = [
+            "First catch! The Snitch is still laughing...",
+            "Second! Slowly getting the hang of it!",
+            "Third! Almost as fast as a snail!",
+            "Number 4! The Snitch yawns bored...",
+            "Fifth! Harry would be slightly disappointed.",
+            "Number 6! Better than a blind mummy!",
+            "Seventh! The Snitch thinks about retirement.",
+            "Number 8! Not bad for 24!",
+            "Ninth! There was something...",
+            "Number 10! HALFTIME! Time for coffee?",
+            "Eleventh! The Snitch is getting tired...",
+            "Twelfth! You chase like a pro (almost)!",
+            "Number 13! Unlucky number? Whatever, keep going!",
+            "Fourteenth! The Snitch sweats (not really).",
+            "Fifteenth! Only 5 more! You can do it!",
+            "Sixteenth! The Snitch is giving up!",
+            "Number 17! Almost there!",
+            "Eighteenth! The Snitch prays for mercy!",
+            "Nineteenth! LAST ATTEMPT!",
+            "TWENTY! PERFECT! The Snitch surrenders!"
+        ];
+        
+        const missComments = [
+            "Missed! The Snitch laughs at you! 😂",
+            "Missed! Are you blind?",
+            "Not even close! 🤦‍♀️",
+            "The Snitch dances around you! 💃",
+            "Ouch! That hurts the pride...",
+            "Sure you're 24 and not 84?",
+            "The Snitch pities you...",
+            "Try again, Grandma! 👵",
+            "Even a mummy would be faster!",
+            "Harry cries in shame..."
+        ];
+        
+        const shakeComments = [
+            "First shake! That was a wobble...",
+            "Second! Now it's getting magical!",
+            "Third! The letter trembles in fear!",
+            "Number 4! Just a bit more!",
+            "FIVE! PERFECT! The letter gives up!"
+        ];
+        
+        // ✨ CREATE STARS
+        function createStars() {
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.width = `${Math.random() * 2 + 1}px`;
+                star.style.height = star.style.width;
+                star.style.left = `${Math.random() * 100}vw`;
+                star.style.top = `${Math.random() * 100}vh`;
+                star.style.animationDelay = `${Math.random() * 3}s`;
+                star.style.animationDuration = `${2 + Math.random() * 3}s`;
+                stars.appendChild(star);
+            }
+        }
+        
+        // 💬 SHOW MAGIC MESSAGE
+        function showMagicMessage(text, duration = 2200) {
+            magicMessage.textContent = text;
+            magicMessage.style.display = 'block';
+            clearTimeout(clickTimeout);
+            clickTimeout = setTimeout(() => {
+                magicMessage.style.display = 'none';
+            }, duration);
+        }
+        
+        // 🦉 RELEASE OWLS (100 PIECES)
+        function releaseOwls() {
+            const owlCount = 100;
+            
+            for (let i = 0; i < owlCount; i++) {
+                setTimeout(() => {
+                    const owl = document.createElement('div');
+                    owl.className = 'owl';
+                    owl.style.left = '50%';
+                    owl.style.top = '50%';
+                    owlSanctuary.appendChild(owl);
+                    
+                    setTimeout(() => {
+                        const angle = Math.random() * Math.PI * 2;
+                        const distance = 300 + Math.random() * 500;
+                        const duration = 1.2 + Math.random() * 2;
+                        const size = 0.25 + Math.random() * 0.5;
+                        
+                        owl.style.transition = `all ${duration}s cubic-bezier(0.2, 0.8, 0.2, 1)`;
+                        owl.style.opacity = '1';
+                        owl.style.transform = `translate(
+                            ${Math.cos(angle) * distance}px,
+                            ${Math.sin(angle) * distance}px
+                        ) scale(${size}) rotate(${Math.random() * 360}deg)`;
+                        
+                        setTimeout(() => {
+                            if (owl.parentNode) {
+                                owl.remove();
+                            }
+                        }, duration * 1000);
+                    }, 50);
+                }, i * 15);
+            }
+        }
+        
+        // 📜 OPEN SCROLL
+        function openScroll(event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            
+            if (isScrollOpen) return;
+            isScrollOpen = true;
+            
+            // Open scroll
+            scroll.classList.remove('closed');
+            scroll.classList.add('open');
+            
+            // Break seal
+            seal.classList.add('broken');
+            questStatus.textContent = "Owl post is coming! 🦉";
+            showMagicMessage("Accio birthday surprise! ✨", 1800);
+            
+            // Show content after short delay
+            setTimeout(() => {
+                // Release 100 owls
+                releaseOwls();
+                
+                questStatus.textContent = "Tap the scroll again!";
+                showMagicMessage("100 owls on the run! Chaos! 🦉🦉🦉", 2500);
+            }, 800);
+        }
+        
+        // 📜 CLOSE SCROLL
+        function closeScroll(event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            
+            if (!isScrollOpen) return;
+            isScrollOpen = false;
+            
+            // Close scroll
+            scroll.classList.remove('open');
+            scroll.classList.add('closed');
+            
+            // Hide scroll content
+            setTimeout(() => {
+                // Start snitch game
+                startSnitchGame();
+            }, 800);
+        }
+        
+        // 🏅 START SNITCH GAME
+        function startSnitchGame() {
+            currentPhase = 1;
+            snitchCatches = 0;
+            snitchSpeed = 1800;
+            
+            // Hide scroll
+            scroll.style.display = 'none';
+            
+            snitchCounter.style.display = 'block';
+            snitchCounter.textContent = '🏅 Snitch: 0/20';
+            
+            questStatus.textContent = "Catch the golden snitch 20 times!";
+            showMagicMessage("Attention! The Snitch is faster than your reflexes! 🏃‍♂️💨", 2500);
+            
+            // Show snitch
+            snitch.style.display = 'flex';
+            moveSnitchToRandomPosition();
+            
+            // Start automatic movement
+            clearInterval(snitchInterval);
+            snitchInterval = setInterval(() => {
+                if (snitchCatches < 20) {
+                    moveSnitchToRandomPosition();
+                }
+            }, snitchSpeed);
+        }
+        
+        // 🏅 MOVE SNITCH TO RANDOM POSITION
+        function moveSnitchToRandomPosition() {
+            if (snitchCatches >= 20) return;
+            
+            const padding = 100;
+            const maxX = window.innerWidth - padding;
+            const maxY = window.innerHeight - padding;
+            
+            // Random position, but not too close to edge
+            const newX = Math.random() * (maxX - padding) + padding/2;
+            const newY = Math.random() * (maxY - padding) + padding/2;
+            
+            // Smooth movement with CSS transition
+            snitch.style.transition = 'all 0.7s cubic-bezier(0.2, 0.8, 0.2, 1)';
+            snitch.style.left = `${newX}px`;
+            snitch.style.top = `${newY}px`;
+        }
+        
+        // 🎯 MISS CLICK - SARCASTIC COMMENT
+        function showMissMessage(x, y) {
+            const missText = document.createElement('div');
+            missText.className = 'miss-message';
+            missText.textContent = missComments[Math.floor(Math.random() * missComments.length)];
+            missText.style.left = `${x}px`;
+            missText.style.top = `${y}px`;
+            document.body.appendChild(missText);
+            
+            setTimeout(() => {
+                if (missText.parentNode) {
+                    missText.remove();
+                }
+            }, 1000);
+        }
+        
+        // 🏅 CATCH SNITCH
+        function catchSnitch(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            
+            if (snitchCatches >= 20) return;
+            
+            snitchCatches++;
+            snitchCounter.textContent = `🏅 Snitch: ${snitchCatches}/20`;
+            
+            // Catch animation
+            const catchText = document.createElement('div');
+            catchText.className = 'snitch-catch';
+            catchText.textContent = "+1";
+            catchText.style.left = event.clientX + 'px';
+            catchText.style.top = event.clientY + 'px';
+            document.body.appendChild(catchText);
+            
+            setTimeout(() => {
+                if (catchText.parentNode) {
+                    catchText.remove();
+                }
+            }, 1300);
+            
+            // Show sarcastic comment
+            if (snitchCatches <= 20) {
+                showMagicMessage(snitchComments[snitchCatches - 1], 1800);
+            }
+            
+            // Increase difficulty
+            if (snitchCatches < 20) {
+                snitchSpeed = Math.max(800, snitchSpeed - 50);
+                clearInterval(snitchInterval);
+                snitchInterval = setInterval(() => {
+                    if (snitchCatches < 20) {
+                        moveSnitchToRandomPosition();
+                    }
+                }, snitchSpeed);
+                
+                // Immediate new position
+                setTimeout(() => {
+                    moveSnitchToRandomPosition();
+                }, 300);
+            } else {
+                // End game
+                endSnitchGame();
+            }
+        }
+        
+        // 🏅 END SNITCH GAME
+        function endSnitchGame() {
+            clearInterval(snitchInterval);
+            snitch.style.display = 'none';
+            snitchCounter.style.display = 'none';
+            
+            questStatus.textContent = "Perfect! Harry would be proud! 🏆";
+            showMagicMessage("20/20! You're a true snitch hunter! ✨", 2500);
+            
+            setTimeout(() => {
+                startEnvelopePhase();
+            }, 3000);
+        }
+        
+        // ✉️ ENVELOPE PHASE (BOTTOM LEFT)
+        function startEnvelopePhase() {
+            currentPhase = 2;
+            totalShakes = 0;
+            
+            shakeCounter.style.display = 'block';
+            shakeCounter.textContent = '✉️ Shake: 0/5';
+            
+            envelope.style.display = 'flex';
+            
+            questStatus.textContent = "Shake the envelope 5 times!";
+            showMagicMessage("The envelope waits bottom left! Shake it! ✨", 2200);
+        }
+        
+        // ✉️ SHAKE ENVELOPE
+        function shakeEnvelope(event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            
+            if (totalShakes >= 5) return;
+            
+            totalShakes++;
+            shakeCounter.textContent = `✉️ Shake: ${totalShakes}/5`;
+            
+            // Shake animation
+            envelope.style.animation = 'shake 0.5s ease';
+            setTimeout(() => {
+                envelope.style.animation = '';
+            }, 500);
+            
+            // Comment
+            if (totalShakes <= 5) {
+                showMagicMessage(shakeComments[totalShakes - 1], 1500);
+            }
+            
+            // Show letter
+            if (totalShakes >= 5) {
+                setTimeout(() => {
+                    showLetter();
+                }, 800);
+            }
+        }
+        
+        // 📨 SHOW LETTER
+        function showLetter() {
+            envelope.style.display = 'none';
+            shakeCounter.style.display = 'none';
+            
+            // Show letter centered
+            letter.style.display = 'flex';
+            
+            questStatus.textContent = "🎂 HAPPY 24TH BIRTHDAY, ANDINA! 🎂";
+            showMagicMessage("Congratulations! Time for cake! 🍰🎁", 5000);
+            
+            // Final message
+            setTimeout(() => {
+                showMagicMessage("Thanks for playing! You're magical! ✨🪄", 4000);
+            }, 5500);
+        }
+        
+        // 🎮 INITIALIZE GAME
+        function initializeGame() {
+            createStars();
+            
+            // Ensure scroll is visible at start
+            scroll.style.display = 'block';
+            scroll.style.visibility = 'visible';
+            scroll.style.opacity = '1';
+            
+            // === TOUCH OPTIMIZATION ===
+            document.addEventListener('touchmove', function(e) {
+                if (e.scale !== 1) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+            
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', function(e) {
+                const now = Date.now();
+                if (now - lastTouchEnd <= 300) {
+                    e.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, { passive: false });
+            
+            // === PHASE 0: SCROLL ===
+            scroll.addEventListener('click', function(e) {
+                if (!isScrollOpen) {
+                    openScroll(e);
+                } else {
+                    closeScroll(e);
+                }
+            });
+            
+            scroll.addEventListener('touchstart', function(e) {
+                if (!isScrollOpen) {
+                    openScroll(e);
+                } else {
+                    closeScroll(e);
+                }
+            }, { passive: false });
+            
+            // === PHASE 1: SNITCH ===
+            snitch.addEventListener('click', catchSnitch);
+            snitch.addEventListener('touchstart', function(e) {
+                catchSnitch(e);
+            }, { passive: false });
+            
+            // === MISS CLICK ===
+            document.addEventListener('click', function(e) {
+                if (currentPhase === 1 && snitch.style.display === 'flex') {
+                    const snitchRect = snitch.getBoundingClientRect();
+                    const clickX = e.clientX;
+                    const clickY = e.clientY;
+                    
+                    const snitchCenterX = snitchRect.left + snitchRect.width / 2;
+                    const snitchCenterY = snitchRect.top + snitchRect.height / 2;
+                    
+                    const distance = Math.sqrt(
+                        Math.pow(clickX - snitchCenterX, 2) + 
+                        Math.pow(clickY - snitchCenterY, 2)
+                    );
+                    
+                    if (distance > 50) { // If more than 50px away
+                        showMissMessage(clickX, clickY);
+                    }
+                }
+            });
+            
+            // === PHASE 2: ENVELOPE ===
+            envelope.addEventListener('click', shakeEnvelope);
+            envelope.addEventListener('touchstart', function(e) {
+                shakeEnvelope(e);
+            }, { passive: false });
+            
+            // === RESPONSIVE ===
+            window.addEventListener('resize', function() {
+                if (snitchCatches < 20 && snitch.style.display === 'flex') {
+                    moveSnitchToRandomPosition();
+                }
+            });
+            
+            // === START MESSAGE ===
+            setTimeout(() => {
+                showMagicMessage("Welcome to the Hogwarts Birthday Quest! 🪄", 2000);
+            }, 1000);
+        }
+        
+        // 🚀 START GAME
+        window.addEventListener('DOMContentLoaded', initializeGame);
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeGame);
+        } else {
+            initializeGame();
+        }
+    </script>
+</body>
+</html>
